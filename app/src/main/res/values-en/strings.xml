@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English translation. French (values/strings.xml) is the default. -->
+<resources>
+    <string name="cd_back">Back</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_spot_photo">Photo of the parking spot</string>
+    <string name="cd_arrow">Arrow to your car, %1$s</string>
+
+    <string name="notif_channel_name">Parking reminders</string>
+    <string name="notif_channel_desc">Warns you before paid parking ends</string>
+    <string name="notif_title">Parking about to expire</string>
+    <string name="notif_text">Your paid parking ends at %1$s.</string>
+
+    <string name="distance_m">%1$d m</string>
+    <string name="distance_km">%1$.1f km</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h_min">%1$d h %2$02d min</string>
+    <string name="dir_n">north</string>
+    <string name="dir_ne">north-east</string>
+    <string name="dir_e">east</string>
+    <string name="dir_se">south-east</string>
+    <string name="dir_s">south</string>
+    <string name="dir_sw">south-west</string>
+    <string name="dir_w">west</string>
+    <string name="dir_nw">north-west</string>
+
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_enable_location">Turn on location</string>
+
+    <string name="location_rationale">ParkAR needs your location to save where your car is and guide you back to it.</string>
+    <string name="location_denied">Location permission denied. Without it, ParkAR cannot save or find your car.</string>
+    <string name="location_disabled">Location is turned off on this phone. Turn it on to continue.</string>
+    <string name="location_error">Could not get your location. Check that location is on and try again.</string>
+    <string name="location_approximate">Only approximate location is allowed, so accuracy will be poor. Allow precise location in settings.</string>
+    <string name="gps_searching">Searching for GPS signal…</string>
+    <string name="accuracy_good">good</string>
+    <string name="accuracy_medium">fair</string>
+    <string name="accuracy_poor">poor</string>
+    <string name="accuracy_value">Accuracy: ± %1$d m (%2$s)</string>
+
+    <string name="home_no_spot">No parking spot saved</string>
+    <string name="action_park_here">I parked here</string>
+    <string name="home_parked_at">Parked at %1$s (%2$s ago)</string>
+    <string name="home_level">Level: %1$s</string>
+    <string name="home_note">Note: %1$s</string>
+    <string name="home_accuracy">Position saved within ± %1$d m</string>
+    <string name="action_find_car">Find my car</string>
+    <string name="action_clear_spot">Clear spot</string>
+    <string name="clear_confirm_title">Clear this spot?</string>
+    <string name="clear_confirm_text">The spot is removed from Home (it stays in the history) and the reminder is cancelled.</string>
+    <string name="paid_remaining">Paid until %1$s · %2$s left</string>
+    <string name="paid_expired">Parking expired %1$s ago</string>
+
+    <string name="save_title">Save my spot</string>
+    <string name="action_add_photo">Add a photo</string>
+    <string name="action_retake_photo">Retake photo</string>
+    <string name="field_plate">Licence plate</string>
+    <string name="field_plate_hint">E.g. 12345 ب 6 — only the digits are compared. Automatic scan in week 4.</string>
+    <string name="field_level">Level</string>
+    <string name="field_level_placeholder">E.g. -2</string>
+    <string name="field_note">Note</string>
+    <string name="field_note_placeholder">E.g. near the lift, aisle C</string>
+    <string name="paid_title">Paid parking</string>
+    <string name="paid_none">None</string>
+    <string name="paid_30min">+30 min</string>
+    <string name="paid_1h">+1 h</string>
+    <string name="paid_2h">+2 h</string>
+    <string name="paid_custom">Other time…</string>
+    <string name="paid_until_value">Paid until %1$s — reminder 10 min before</string>
+    <string name="action_scan_marker">Scan a pillar marker</string>
+    <string name="action_save">Save</string>
+    <string name="saving">Saving…</string>
+    <string name="save_waiting_gps">The button turns on as soon as GPS finds your position.</string>
+    <string name="error_no_camera_app">No camera app found.</string>
+    <string name="error_camera_denied">Camera permission denied: cannot take a photo.</string>
+    <string name="error_notifications_denied">Notifications denied: no reminder, but the timer is still shown on Home.</string>
+    <string name="error_save_failed">Saving failed. Please try again.</string>
+
+    <string name="find_title">Find my car</string>
+    <string name="find_no_spot">No spot saved. Save your parking spot first.</string>
+    <string name="find_mode">Mode: %1$s</string>
+    <string name="mode_gps_compass">GPS + compass</string>
+    <string name="find_arrived">You have arrived!</string>
+    <string name="find_no_compass">This phone has no compass. Head %1$s (%2$d°).</string>
+    <string name="find_gps_accuracy">GPS accuracy: ± %1$d m</string>
+    <string name="find_calibrate">Compass inaccurate: move the phone in a figure 8 to calibrate it.</string>
+    <string name="action_open_ar">AR mode (week 2)</string>
+
+    <string name="ar_title">Find my car (AR)</string>
+    <string name="coming_week2">AR navigation arrives in week 2. Use the compass for now.</string>
+    <string name="indoor_title">Underground parking</string>
+    <string name="coming_week3">Indoor mode with pillar markers arrives in week 3.</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_vibration">Vibration</string>
+    <string name="settings_vibration_desc">Vibrates faster and faster as you get closer to the car</string>
+    <string name="settings_more_soon">AI detection and debug info: week 4.</string>
+</resources>

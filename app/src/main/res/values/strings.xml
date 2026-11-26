@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default language: French. English is in values-en/strings.xml. -->
+<resources>
+    <string name="app_name">ParkAR</string>
+
+    <!-- Accessibility (content descriptions) -->
+    <string name="cd_back">Retour</string>
+    <string name="cd_settings">Paramètres</string>
+    <string name="cd_spot_photo">Photo de la place de parking</string>
+    <string name="cd_arrow">Flèche vers votre voiture, %1$s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Rappels de stationnement</string>
+    <string name="notif_channel_desc">Vous prévient avant la fin du stationnement payé</string>
+    <string name="notif_title">Stationnement bientôt expiré</string>
+    <string name="notif_text">Votre stationnement payé se termine à %1$s.</string>
+
+    <!-- Formats -->
+    <string name="distance_m">%1$d m</string>
+    <string name="distance_km">%1$.1f km</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h_min">%1$d h %2$02d min</string>
+    <string name="dir_n">nord</string>
+    <string name="dir_ne">nord-est</string>
+    <string name="dir_e">est</string>
+    <string name="dir_se">sud-est</string>
+    <string name="dir_s">sud</string>
+    <string name="dir_sw">sud-ouest</string>
+    <string name="dir_w">ouest</string>
+    <string name="dir_nw">nord-ouest</string>
+
+    <!-- Common actions -->
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_allow">Autoriser</string>
+    <string name="action_open_settings">Ouvrir les paramètres</string>
+    <string name="action_enable_location">Activer la localisation</string>
+
+    <!-- Location states -->
+    <string name="location_rationale">ParkAR a besoin de votre position pour enregistrer l\'emplacement de votre voiture et vous y ramener.</string>
+    <string name="location_denied">Permission de localisation refusée. Sans elle, ParkAR ne peut pas enregistrer ni retrouver votre voiture.</string>
+    <string name="location_disabled">La localisation du téléphone est désactivée. Activez-la pour continuer.</string>
+    <string name="location_error">Impossible d\'obtenir votre position. Vérifiez la localisation et réessayez.</string>
+    <string name="location_approximate">Seule la position approximative est autorisée : la précision sera mauvaise. Autorisez la position exacte dans les paramètres.</string>
+    <string name="gps_searching">Recherche du signal GPS…</string>
+    <string name="accuracy_good">bonne</string>
+    <string name="accuracy_medium">moyenne</string>
+    <string name="accuracy_poor">faible</string>
+    <string name="accuracy_value">Précision : ± %1$d m (%2$s)</string>
+
+    <!-- Home -->
+    <string name="home_no_spot">Aucune place enregistrée</string>
+    <string name="action_park_here">Je suis garé ici</string>
+    <string name="home_parked_at">Garé à %1$s (il y a %2$s)</string>
+    <string name="home_level">Niveau : %1$s</string>
+    <string name="home_note">Note : %1$s</string>
+    <string name="home_accuracy">Position enregistrée à ± %1$d m</string>
+    <string name="action_find_car">Trouver ma voiture</string>
+    <string name="action_clear_spot">Libérer la place</string>
+    <string name="clear_confirm_title">Libérer la place ?</string>
+    <string name="clear_confirm_text">La place sera retirée de l\'accueil (elle reste dans l\'historique) et le rappel sera annulé.</string>
+    <string name="paid_remaining">Payé jusqu\'à %1$s · reste %2$s</string>
+    <string name="paid_expired">Stationnement expiré depuis %1$s</string>
+
+    <!-- Save spot -->
+    <string name="save_title">Enregistrer ma place</string>
+    <string name="action_add_photo">Ajouter une photo</string>
+    <string name="action_retake_photo">Reprendre la photo</string>
+    <string name="field_plate">Plaque d\'immatriculation</string>
+    <string name="field_plate_hint">Ex. 12345 ب 6 — seuls les chiffres sont comparés. Scan automatique en semaine 4.</string>
+    <string name="field_level">Niveau</string>
+    <string name="field_level_placeholder">Ex. -2</string>
+    <string name="field_note">Note</string>
+    <string name="field_note_placeholder">Ex. près de l\'ascenseur, allée C</string>
+    <string name="paid_title">Stationnement payé</string>
+    <string name="paid_none">Aucun</string>
+    <string name="paid_30min">+30 min</string>
+    <string name="paid_1h">+1 h</string>
+    <string name="paid_2h">+2 h</string>
+    <string name="paid_custom">Autre heure…</string>
+    <string name="paid_until_value">Payé jusqu\'à %1$s — rappel 10 min avant</string>
+    <string name="action_scan_marker">Scanner un marqueur de pilier</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="saving">Enregistrement…</string>
+    <string name="save_waiting_gps">Le bouton s\'active dès que le GPS a trouvé votre position.</string>
+    <string name="error_no_camera_app">Aucune application appareil photo trouvée.</string>
+    <string name="error_camera_denied">Permission caméra refusée : impossible de prendre une photo.</string>
+    <string name="error_notifications_denied">Notifications refusées : pas de rappel, mais le minuteur reste visible sur l\'accueil.</string>
+    <string name="error_save_failed">Échec de l\'enregistrement. Réessayez.</string>
+
+    <!-- Find my car (compass) -->
+    <string name="find_title">Trouver ma voiture</string>
+    <string name="find_no_spot">Aucune place enregistrée. Enregistrez d\'abord votre place.</string>
+    <string name="find_mode">Mode : %1$s</string>
+    <string name="mode_gps_compass">GPS + boussole</string>
+    <string name="find_arrived">Vous êtes arrivé !</string>
+    <string name="find_no_compass">Pas de boussole sur ce téléphone. Dirigez-vous vers le %1$s (%2$d°).</string>
+    <string name="find_gps_accuracy">Précision GPS : ± %1$d m</string>
+    <string name="find_calibrate">Boussole imprécise : faites un « 8 » avec le téléphone pour la calibrer.</string>
+    <string name="action_open_ar">Mode AR (semaine 2)</string>
+
+    <!-- Later weeks -->
+    <string name="ar_title">Trouver ma voiture (AR)</string>
+    <string name="coming_week2">La navigation en réalité augmentée arrive en semaine 2. Utilisez la boussole en attendant.</string>
+    <string name="indoor_title">Parking souterrain</string>
+    <string name="coming_week3">Le mode intérieur avec marqueurs sur les piliers arrive en semaine 3.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_vibration">Vibrations</string>
+    <string name="settings_vibration_desc">Vibre de plus en plus vite en approchant de la voiture</string>
+    <string name="settings_more_soon">Détection IA et informations de débogage : semaine 4.</string>
+</resources>
