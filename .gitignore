@@ -1,0 +1,15 @@
+# Gradle / Android Studio
+.gradle/
+build/
+/captures
+.externalNativeBuild
+.cxx
+*.iml
+.idea/
+.kotlin/
+.DS_Store
+
+# Secrets — never commit (contains sdk.dir and ARCORE_API_KEY)
+local.properties
+*.jks
+*.keystore
