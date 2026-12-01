@@ -6,6 +6,9 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,10 +34,45 @@ class ProximityVibrator @Inject constructor(
     fun shortPulse() = vibrate(60)
     fun arrivalPulse() = vibrate(800)
 
+    /** "This is your car!": three quick pulses. */
+    fun successPattern() {
+        val v = vibrator ?: return
+        if (!v.hasVibrator()) return
+        runCatching { v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 120, 80, 120, 80, 300), -1)) }
+    }
+
     private fun vibrate(durationMs: Long) {
         val v = vibrator ?: return
         if (!v.hasVibrator()) return
         runCatching { v.vibrate(VibrationEffect.createOneShot(durationMs, VibrationEffect.DEFAULT_AMPLITUDE)) }
+    }
+
+    /**
+     * Runs until the coroutine is cancelled (screen paused): pulses at a rate that depends on the
+     * distance given by [distance], one long pulse when [arrived] becomes true.
+     */
+    suspend fun runProximityLoop(
+        distance: () -> Double?,
+        arrived: () -> Boolean,
+        enabled: () -> Boolean,
+    ) {
+        var arrivalPulseDone = false
+        while (currentCoroutineContext().isActive) {
+            val d = distance()
+            if (d == null || !enabled()) {
+                delay(500)
+                continue
+            }
+            if (arrived()) {
+                if (!arrivalPulseDone) arrivalPulse()
+                arrivalPulseDone = true
+                delay(1_000)
+                continue
+            }
+            arrivalPulseDone = false
+            shortPulse()
+            delay(pulseIntervalMs(d))
+        }
     }
 
     companion object {

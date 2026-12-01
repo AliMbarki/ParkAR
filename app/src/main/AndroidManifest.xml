@@ -4,7 +4,7 @@
     <!-- Location: save the parking spot and guide the user back. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- Camera: photo of the spot (week 1), AR + AI (weeks 2-4). -->
+    <!-- Camera: spot photo, AR, AI detection and plate scan. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Proximity vibration while walking back to the car. -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -35,6 +35,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- ARCore Geospatial API key (from local.properties, ARCORE_API_KEY). Empty = GPS fallback only. -->
+        <meta-data
+            android:name="com.google.android.ar.API_KEY"
+            android:value="${arcoreApiKey}" />
 
         <!-- Lets the system camera app write the spot photo into our private storage. -->
         <provider

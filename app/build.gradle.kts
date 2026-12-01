@@ -26,10 +26,19 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0-week1"
+        versionName = "1.0.0"
+
+        // Native libraries (Filament, MediaPipe, ARCore) only for 64-bit ARM phones + the x86_64 emulator:
+        // halves the APK size. Every ARCore-capable phone today is arm64.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
 
         // Used from week 2 by the ARCore Geospatial API (AndroidManifest meta-data).
-        manifestPlaceholders["arcoreApiKey"] = localProps.getProperty("ARCORE_API_KEY", "")
+        val arcoreApiKey = localProps.getProperty("ARCORE_API_KEY", "").trim()
+        manifestPlaceholders["arcoreApiKey"] = arcoreApiKey
+        // Lets the app know whether the Geospatial API can be used (never exposes the key itself).
+        buildConfigField("boolean", "HAS_ARCORE_API_KEY", arcoreApiKey.isNotEmpty().toString())
     }
 
     buildTypes {
@@ -44,6 +53,11 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+    // MediaPipe memory-maps the .tflite model: it must not be compressed in the APK.
+    androidResources {
+        noCompress += "tflite"
     }
 }
 
@@ -72,4 +86,12 @@ dependencies {
 
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.play.services.location)
+
+    // AR: ARCore + SceneView (Filament renderer, Compose API)
+    implementation(libs.arcore)
+    implementation(libs.sceneview.ar)
+
+    // AI: MediaPipe object detection + ML Kit OCR
+    implementation(libs.mediapipe.tasks.vision)
+    implementation(libs.mlkit.text.recognition)
 }

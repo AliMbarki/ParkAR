@@ -14,7 +14,6 @@ import com.parkar.app.location.LocationTracker
 import com.parkar.app.settings.AppSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +21,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -135,7 +133,13 @@ class CompassViewModel @Inject constructor(
         headingJob = viewModelScope.launch {
             headingSensor.headingUpdates().collect { heading.value = it }
         }
-        vibrationJob = viewModelScope.launch { vibrationLoop() }
+        vibrationJob = viewModelScope.launch {
+            vibrator.runProximityLoop(
+                distance = { state.value.distanceM },
+                arrived = { state.value.arrived },
+                enabled = { state.value.vibrationEnabled },
+            )
+        }
     }
 
     fun onPause() {
@@ -145,28 +149,6 @@ class CompassViewModel @Inject constructor(
     }
 
     fun setVibrationEnabled(enabled: Boolean) = settings.setVibrationEnabled(enabled)
-
-    /** Pulses faster as the distance shrinks; one long pulse on arrival. */
-    private suspend fun vibrationLoop() {
-        var arrivalPulseDone = false
-        while (viewModelScope.isActive) {
-            val s = state.value
-            val distance = s.distanceM
-            if (distance == null || !s.vibrationEnabled) {
-                delay(500)
-                continue
-            }
-            if (s.arrived) {
-                if (!arrivalPulseDone) vibrator.arrivalPulse()
-                arrivalPulseDone = true
-                delay(1_000)
-                continue
-            }
-            arrivalPulseDone = false
-            vibrator.shortPulse()
-            delay(ProximityVibrator.pulseIntervalMs(distance))
-        }
-    }
 
     /** Wrapper so we can tell "not loaded yet" apart from "no active spot". */
     private data class SpotLoad(val spot: ParkingSpot?)

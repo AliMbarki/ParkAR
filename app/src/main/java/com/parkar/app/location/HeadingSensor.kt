@@ -30,7 +30,11 @@ class HeadingSensor @Inject constructor(
     /** False on phones without a compass: the UI then shows a text direction instead of an arrow. */
     val isAvailable: Boolean get() = rotationSensor != null
 
-    fun headingUpdates(): Flow<HeadingReading> = callbackFlow {
+    /**
+     * @param upright false = phone held flat (2D compass screen): heading of the top of the phone.
+     *                true  = phone held upright (AR screens): heading of the direction the back camera looks.
+     */
+    fun headingUpdates(upright: Boolean = false): Flow<HeadingReading> = callbackFlow {
         val sensor = rotationSensor
         val manager = sensorManager
         if (sensor == null || manager == null) {
@@ -38,6 +42,7 @@ class HeadingSensor @Inject constructor(
             return@callbackFlow
         }
         val rotationMatrix = FloatArray(9)
+        val remapped = FloatArray(9)
         val orientation = FloatArray(3)
         var smoothed: Float? = null
         var lowAccuracy = false
@@ -47,7 +52,15 @@ class HeadingSensor @Inject constructor(
                 // Some devices send 5 values; older Android versions only accept the first 4.
                 val values = if (event.values.size > 4) event.values.copyOf(4) else event.values
                 SensorManager.getRotationMatrixFromVector(rotationMatrix, values)
-                SensorManager.getOrientation(rotationMatrix, orientation)
+                if (upright) {
+                    // Android docs: "camera along the Y axis, for augmented reality" -> remap X, Z.
+                    SensorManager.remapCoordinateSystem(
+                        rotationMatrix, SensorManager.AXIS_X, SensorManager.AXIS_Z, remapped,
+                    )
+                    SensorManager.getOrientation(remapped, orientation)
+                } else {
+                    SensorManager.getOrientation(rotationMatrix, orientation)
+                }
                 val azimuth = GeoMath.normalize(Math.toDegrees(orientation[0].toDouble()).toFloat())
                 val filtered = GeoMath.smoothAngle(smoothed, azimuth, alpha = 0.15f)
                 smoothed = filtered
