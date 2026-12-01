@@ -1,6 +1,6 @@
 # ParkAR — Gradle version catalog. All dependency versions live here.
 [versions]
-agp = "9.5.3"
+agp = "9.2.1"  # max supported by Android Studio Panda 4 (2025.3.4)
 kotlin = "2.4.21"
 ksp = "2.3.14"
 hilt = "2.60.1"
