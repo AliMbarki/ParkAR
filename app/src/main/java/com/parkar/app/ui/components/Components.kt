@@ -1,16 +1,13 @@
 package com.parkar.app.ui.components
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Construction
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -20,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -117,20 +113,6 @@ fun MessageCard(
             Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             primaryAction?.let { (label, action) -> BigButton(label, action) }
             secondaryAction?.let { (label, action) -> BigOutlinedButton(label, action) }
-        }
-    }
-}
-
-/** Screen that will be implemented in a later week. */
-@Composable
-fun PlaceholderScreen(@StringRes title: Int, @StringRes message: Int, onBack: () -> Unit) {
-    Scaffold(topBar = { ParkArTopBar(stringResource(title), onBack = onBack) }) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            MessageCard(message = stringResource(message), icon = Icons.Filled.Construction)
         }
     }
 }

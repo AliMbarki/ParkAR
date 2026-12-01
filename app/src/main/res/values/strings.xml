@@ -68,7 +68,7 @@
     <string name="action_add_photo">Ajouter une photo</string>
     <string name="action_retake_photo">Reprendre la photo</string>
     <string name="field_plate">Plaque d\'immatriculation</string>
-    <string name="field_plate_hint">Ex. 12345 ب 6 — seuls les chiffres sont comparés. Scan automatique en semaine 4.</string>
+    <string name="field_plate_hint">Ex. 12345 ب 6 — seuls les chiffres sont comparés. Touchez l\'icône pour scanner la plaque.</string>
     <string name="field_level">Niveau</string>
     <string name="field_level_placeholder">Ex. -2</string>
     <string name="field_note">Note</string>
@@ -98,17 +98,72 @@
     <string name="find_no_compass">Pas de boussole sur ce téléphone. Dirigez-vous vers le %1$s (%2$d°).</string>
     <string name="find_gps_accuracy">Précision GPS : ± %1$d m</string>
     <string name="find_calibrate">Boussole imprécise : faites un « 8 » avec le téléphone pour la calibrer.</string>
-    <string name="action_open_ar">Mode AR (semaine 2)</string>
+    <string name="action_open_ar">Mode AR</string>
 
     <!-- Later weeks -->
     <string name="ar_title">Trouver ma voiture (AR)</string>
-    <string name="coming_week2">La navigation en réalité augmentée arrive en semaine 2. Utilisez la boussole en attendant.</string>
     <string name="indoor_title">Parking souterrain</string>
-    <string name="coming_week3">Le mode intérieur avec marqueurs sur les piliers arrive en semaine 3.</string>
 
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>
     <string name="settings_vibration">Vibrations</string>
     <string name="settings_vibration_desc">Vibre de plus en plus vite en approchant de la voiture</string>
-    <string name="settings_more_soon">Détection IA et informations de débogage : semaine 4.</string>
+
+    <!-- Weeks 2-4: AR, indoor markers, AI -->
+    <string name="ai_your_car">Votre voiture</string>
+    <string name="ai_this_is_your_car">C\'est votre voiture !</string>
+    <string name="ai_on">IA activée</string>
+    <string name="ai_off">IA désactivée</string>
+    <string name="ai_loading">Chargement du modèle IA…</string>
+    <string name="ai_model_error">Modèle IA indisponible : la détection des voitures est désactivée.</string>
+    <string name="ar_track_light">Pas assez de lumière pour l\'AR.</string>
+    <string name="ar_track_motion">Bougez le téléphone plus lentement.</string>
+    <string name="ar_track_features">Visez une zone plus texturée (sol, murs, voitures).</string>
+    <string name="ar_track_camera">Caméra indisponible : une autre application l\'utilise ?</string>
+    <string name="ar_track_generic">Suivi AR perdu. Bougez doucement le téléphone.</string>
+    <string name="ar_unsupported">Ce téléphone ne prend pas en charge ARCore. Utilisez la boussole 2D.</string>
+    <string name="ar_session_error">Erreur AR : %1$s</string>
+    <string name="ar_move_phone">Bougez lentement le téléphone pour démarrer l\'AR.</string>
+    <string name="ar_scan_ground">Pointez la caméra vers le sol pour afficher les flèches.</string>
+    <string name="action_use_compass">Utiliser la boussole 2D</string>
+    <string name="action_compass_short">Boussole</string>
+    <string name="action_compass">Boussole 2D</string>
+    <string name="mode_geospatial">AR + Geospatial (VPS)</string>
+    <string name="mode_ar_gps">AR + GPS + boussole</string>
+    <string name="mode_starting_geo">démarrage (Geospatial…)</string>
+    <string name="mode_starting">démarrage (GPS + boussole…)</string>
+    <string name="indoor_pick_title">Scannez le marqueur du pilier</string>
+    <string name="indoor_pillar_level">Pilier %1$s · Niveau %2$d</string>
+    <string name="indoor_at_car">Votre voiture est ici !</string>
+    <string name="indoor_go_to_level">Allez d\'abord au niveau %1$d</string>
+    <string name="indoor_level_distance">Niveau %1$d · %2$s</string>
+    <string name="indoor_scan_title">Scannez un pilier</string>
+    <string name="indoor_you_are_at">Vous êtes au pilier %1$s (niveau %2$d)</string>
+    <string name="indoor_direction">Direction : %1$s</string>
+    <string name="indoor_markers_error">Marqueurs introuvables : %1$s</string>
+    <string name="indoor_markers_loading">Chargement des marqueurs…</string>
+    <string name="indoor_no_pillar_saved">Cette place n\'a pas de pilier enregistré. Scannez un pilier en enregistrant votre place.</string>
+    <string name="indoor_scan_hint">Pointez la caméra vers le marqueur imprimé sur un pilier (20–80 cm).</string>
+    <string name="indoor_use_pillar">Ma voiture est au pilier %1$s</string>
+    <string name="indoor_scan_another">Scanner un autre pilier</string>
+    <string name="cd_scan_plate">Scanner la plaque avec la caméra</string>
+    <string name="plate_scan_ok">Plaque lue : %1$s</string>
+    <string name="plate_scan_failed">Aucun chiffre lu. Rapprochez-vous de la plaque et réessayez.</string>
+    <string name="save_pillar_value">Pilier %1$s · Niveau %2$s</string>
+    <string name="action_remove">Retirer</string>
+    <string name="action_rescan_marker">Scanner un autre pilier</string>
+    <string name="home_pillar">Pilier %1$s (parking souterrain)</string>
+    <string name="action_find_car_indoor">Trouver ma voiture (pilier)</string>
+    <string name="settings_ai">Détection IA des voitures</string>
+    <string name="settings_ai_desc">Entoure les voitures et reconnaît la vôtre grâce à la plaque (sur l\'appareil, rien n\'est envoyé)</string>
+    <string name="settings_debug">Informations de débogage</string>
+    <string name="settings_debug_desc">Affiche les FPS, le temps d\'inférence de l\'IA et l\'état du suivi AR</string>
+    <string name="settings_geo_key_ok">Clé ARCore présente : l\'API Geospatial (VPS) est utilisée quand elle est disponible.</string>
+    <string name="settings_geo_key_missing">Pas de clé ARCore : l\'AR extérieure utilise le GPS + la boussole.</string>
+    <string name="settings_about">ParkAR %1$s · ARCore · SceneView · MediaPipe · ML Kit</string>
+    <string name="ar_not_installed">Google Play Services pour la RA n\'est pas installé. Installez « Google Play Services for AR » depuis le Play Store, ou utilisez la boussole 2D.</string>
+    <string name="ar_needs_update">Mettez à jour « Google Play Services for AR » depuis le Play Store.</string>
+    <string name="ar_check_failed">Impossible de vérifier ARCore (pas de réseau ?). Réessayez ou utilisez la boussole 2D.</string>
+    <string name="ar_session_failed">La session AR a échoué (caméra occupée ?). Revenez en arrière et réessayez.</string>
+    <string name="ar_not_starting">L\'AR ne démarre pas sur cet appareil (ARCore absent ou non pris en charge, par ex. sur un émulateur).</string>
 </resources>

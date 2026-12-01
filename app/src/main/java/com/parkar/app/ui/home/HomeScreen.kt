@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -54,7 +55,9 @@ import kotlinx.coroutines.delay
 @Composable
 fun HomeScreen(
     onParkHere: () -> Unit,
-    onFindCar: () -> Unit,
+    /** Opens the AR finder (outdoor) or the indoor marker finder, depending on the spot. */
+    onFindCar: (isIndoor: Boolean) -> Unit,
+    onOpenCompass: () -> Unit,
     onOpenSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -79,7 +82,8 @@ fun HomeScreen(
                 HomeUiState.NoSpot -> NoSpotContent(onParkHere)
                 is HomeUiState.Active -> ActiveSpotContent(
                     spot = s.spot,
-                    onFindCar = onFindCar,
+                    onFindCar = { onFindCar(s.spot.isIndoor) },
+                    onOpenCompass = onOpenCompass,
                     onClear = { confirmClear = true },
                 )
             }
@@ -132,7 +136,12 @@ private fun NoSpotContent(onParkHere: () -> Unit) {
 }
 
 @Composable
-private fun ActiveSpotContent(spot: ParkingSpot, onFindCar: () -> Unit, onClear: () -> Unit) {
+private fun ActiveSpotContent(
+    spot: ParkingSpot,
+    onFindCar: () -> Unit,
+    onOpenCompass: () -> Unit,
+    onClear: () -> Unit,
+) {
     // Re-compose every 30 s so "parked 25 min ago" and the paid timer stay fresh.
     val now by produceState(System.currentTimeMillis()) {
         while (true) {
@@ -162,15 +171,36 @@ private fun ActiveSpotContent(spot: ParkingSpot, onFindCar: () -> Unit, onClear:
                 spot.note?.let {
                     Text(stringResource(R.string.home_note, it), style = MaterialTheme.typography.bodyLarge)
                 }
-                Text(
-                    stringResource(R.string.home_accuracy, spot.horizontalAccuracy.toInt()),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                spot.pillarId?.let {
+                    Text(
+                        stringResource(R.string.home_pillar, it),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                if (spot.horizontalAccuracy >= 0f) {
+                    Text(
+                        stringResource(R.string.home_accuracy, spot.horizontalAccuracy.toInt()),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 spot.paidUntil?.let { PaidTimer(paidUntil = it, now = now) }
             }
         }
-        BigButton(text = stringResource(R.string.action_find_car), icon = Icons.Filled.Navigation, onClick = onFindCar)
+        BigButton(
+            text = stringResource(if (spot.isIndoor) R.string.action_find_car_indoor else R.string.action_find_car),
+            icon = Icons.Filled.ViewInAr,
+            onClick = onFindCar,
+        )
+        // 2D compass: needs a GPS position, so only when one was saved.
+        if (spot.horizontalAccuracy >= 0f) {
+            BigOutlinedButton(
+                text = stringResource(R.string.action_compass),
+                icon = Icons.Filled.Navigation,
+                onClick = onOpenCompass,
+            )
+        }
         BigOutlinedButton(
             text = stringResource(R.string.action_clear_spot),
             icon = Icons.Filled.DeleteOutline,

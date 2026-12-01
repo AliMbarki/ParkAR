@@ -8,10 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * User preferences stored in SharedPreferences (built into Android, no extra library).
- * Week 4 adds "AI detection on/off" and "show debug info".
- */
+/** User preferences stored in SharedPreferences (built into Android, no extra library). */
 @Singleton
 class AppSettings @Inject constructor(
     @ApplicationContext context: Context,
@@ -21,12 +18,32 @@ class AppSettings @Inject constructor(
     private val _vibrationEnabled = MutableStateFlow(prefs.getBoolean(KEY_VIBRATION, true))
     val vibrationEnabled: StateFlow<Boolean> = _vibrationEnabled.asStateFlow()
 
+    /** Run the AI car detector + plate OCR on the AR camera feed. */
+    private val _aiDetectionEnabled = MutableStateFlow(prefs.getBoolean(KEY_AI, true))
+    val aiDetectionEnabled: StateFlow<Boolean> = _aiDetectionEnabled.asStateFlow()
+
+    /** Show FPS, inference time and tracking state over the AR view (useful for the presentation). */
+    private val _showDebug = MutableStateFlow(prefs.getBoolean(KEY_DEBUG, false))
+    val showDebug: StateFlow<Boolean> = _showDebug.asStateFlow()
+
     fun setVibrationEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_VIBRATION, enabled).apply()
         _vibrationEnabled.value = enabled
     }
 
+    fun setAiDetectionEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AI, enabled).apply()
+        _aiDetectionEnabled.value = enabled
+    }
+
+    fun setShowDebug(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_DEBUG, enabled).apply()
+        _showDebug.value = enabled
+    }
+
     private companion object {
         const val KEY_VIBRATION = "vibration_enabled"
+        const val KEY_AI = "ai_detection_enabled"
+        const val KEY_DEBUG = "show_debug"
     }
 }

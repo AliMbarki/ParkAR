@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddAPhoto
+import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Save
@@ -32,6 +33,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -85,6 +88,9 @@ fun SaveSpotScreen(
     onBack: () -> Unit,
     onSaved: () -> Unit,
     onScanMarker: () -> Unit,
+    /** Marker name returned by the Indoor screen in "pick" mode (null = none). */
+    pickedPillar: String? = null,
+    onPickedPillarConsumed: () -> Unit = {},
     viewModel: SaveSpotViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -131,6 +137,34 @@ fun SaveSpotScreen(
         }
     }
 
+    // ----- Plate scan: photo of the plate, then OCR -----
+    val takePlatePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        viewModel.onPlatePhotoResult(ok)
+    }
+    fun launchPlateCamera() {
+        try {
+            takePlatePicture.launch(viewModel.createPlatePhotoUri())
+        } catch (_: ActivityNotFoundException) {
+            viewModel.onPlatePhotoResult(false)
+            showMessage(R.string.error_no_camera_app)
+        }
+    }
+    val plateCameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) launchPlateCamera() else showMessage(R.string.error_camera_denied)
+    }
+
+    LaunchedEffect(pickedPillar) {
+        if (pickedPillar != null) {
+            viewModel.onPillarPicked(pickedPillar)
+            onPickedPillarConsumed()
+        }
+    }
+    LaunchedEffect(state.plateScanResult) {
+        state.plateScanResult?.let {
+            snackbar.showSnackbar(context.getString(R.string.plate_scan_ok, it))
+            viewModel.consumePlateScanResult()
+        }
+    }
     LaunchedEffect(state.saved) { if (state.saved) onSaved() }
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { showMessage(it); viewModel.consumeError() }
@@ -191,6 +225,18 @@ fun SaveSpotScreen(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                 modifier = Modifier.fillMaxWidth(),
+                trailingIcon = {
+                    if (state.scanningPlate) {
+                        CircularProgressIndicator(Modifier.size(24.dp))
+                    } else {
+                        IconButton(onClick = {
+                            if (context.hasPermission(Manifest.permission.CAMERA)) launchPlateCamera()
+                            else plateCameraPermission.launch(Manifest.permission.CAMERA)
+                        }) {
+                            Icon(Icons.Filled.DocumentScanner, contentDescription = stringResource(R.string.cd_scan_plate))
+                        }
+                    }
+                },
             )
             OutlinedTextField(
                 value = state.level,
@@ -212,9 +258,21 @@ fun SaveSpotScreen(
             // 4. Paid parking
             PaidUntilSelector(paidUntil = state.paidUntil, onChange = ::choosePaidUntil)
 
-            // 5. Indoor mode (week 3)
+            // 5. Indoor mode: scan the marker on the nearest pillar
+            if (state.pillarId != null) {
+                Card(Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.save_pillar_value, state.pillarId!!, state.level),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = viewModel::clearPillar) { Text(stringResource(R.string.action_remove)) }
+                    }
+                }
+            }
             BigOutlinedButton(
-                text = stringResource(R.string.action_scan_marker),
+                text = stringResource(if (state.pillarId == null) R.string.action_scan_marker else R.string.action_rescan_marker),
                 icon = Icons.Filled.QrCodeScanner,
                 onClick = onScanMarker,
             )
@@ -226,7 +284,7 @@ fun SaveSpotScreen(
                 enabled = state.canSave,
                 onClick = viewModel::save,
             )
-            if (state.fix == null && permission.granted && state.locationEnabled) {
+            if (state.fix == null && state.pillarId == null && permission.granted && state.locationEnabled) {
                 Text(
                     stringResource(R.string.save_waiting_gps),
                     style = MaterialTheme.typography.bodyMedium,
