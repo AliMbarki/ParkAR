@@ -1,0 +1,148 @@
+{
+  "parkingId": "demo-mall",
+  "name": "Demo Mall — parking souterrain",
+  "northOffsetDeg": 0.0,
+  "markerWidthM": 0.2,
+  "pillars": [
+    {
+      "markerName": "B1-01",
+      "x": 0.0,
+      "y": 0.0,
+      "level": -1,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B1-02",
+      "x": 8.0,
+      "y": 0.0,
+      "level": -1,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B1-03",
+      "x": 16.0,
+      "y": 0.0,
+      "level": -1,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B1-04",
+      "x": 24.0,
+      "y": 0.0,
+      "level": -1,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B1-05",
+      "x": 32.0,
+      "y": 0.0,
+      "level": -1,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B1-06",
+      "x": 0.0,
+      "y": 10.0,
+      "level": -1,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B1-07",
+      "x": 8.0,
+      "y": 10.0,
+      "level": -1,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B1-08",
+      "x": 16.0,
+      "y": 10.0,
+      "level": -1,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B1-09",
+      "x": 24.0,
+      "y": 10.0,
+      "level": -1,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B1-10",
+      "x": 32.0,
+      "y": 10.0,
+      "level": -1,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B2-01",
+      "x": 0.0,
+      "y": 0.0,
+      "level": -2,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B2-02",
+      "x": 8.0,
+      "y": 0.0,
+      "level": -2,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B2-03",
+      "x": 16.0,
+      "y": 0.0,
+      "level": -2,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B2-04",
+      "x": 24.0,
+      "y": 0.0,
+      "level": -2,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B2-05",
+      "x": 32.0,
+      "y": 0.0,
+      "level": -2,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B2-06",
+      "x": 0.0,
+      "y": 10.0,
+      "level": -2,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B2-07",
+      "x": 8.0,
+      "y": 10.0,
+      "level": -2,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B2-08",
+      "x": 16.0,
+      "y": 10.0,
+      "level": -2,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B2-09",
+      "x": 24.0,
+      "y": 10.0,
+      "level": -2,
+      "facingDeg": 180.0
+    },
+    {
+      "markerName": "B2-10",
+      "x": 32.0,
+      "y": 10.0,
+      "level": -2,
+      "facingDeg": 180.0
+    }
+  ]
+}
