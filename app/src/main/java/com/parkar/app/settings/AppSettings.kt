@@ -26,6 +26,15 @@ class AppSettings @Inject constructor(
     private val _showDebug = MutableStateFlow(prefs.getBoolean(KEY_DEBUG, false))
     val showDebug: StateFlow<Boolean> = _showDebug.asStateFlow()
 
+    /** Optional: "Walking route (OpenStreetMap)" buttons. Off by default. */
+    private val _walkingRouteEnabled = MutableStateFlow(prefs.getBoolean(KEY_WALKING_ROUTE, false))
+    val walkingRouteEnabled: StateFlow<Boolean> = _walkingRouteEnabled.asStateFlow()
+
+    fun setWalkingRouteEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_WALKING_ROUTE, enabled).apply()
+        _walkingRouteEnabled.value = enabled
+    }
+
     fun setVibrationEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_VIBRATION, enabled).apply()
         _vibrationEnabled.value = enabled
@@ -45,5 +54,6 @@ class AppSettings @Inject constructor(
         const val KEY_VIBRATION = "vibration_enabled"
         const val KEY_AI = "ai_detection_enabled"
         const val KEY_DEBUG = "show_debug"
+        const val KEY_WALKING_ROUTE = "walking_route_enabled"
     }
 }

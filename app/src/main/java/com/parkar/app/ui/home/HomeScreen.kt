@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocalParking
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ViewInAr
@@ -30,10 +31,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,9 +51,12 @@ import com.parkar.app.ui.components.ParkArTopBar
 import com.parkar.app.ui.components.SpotPhoto
 import com.parkar.app.ui.components.formatDuration
 import com.parkar.app.ui.components.formatTime
+import com.parkar.app.ui.components.openWalkingRoute
 import com.parkar.app.ui.theme.DangerRed
 import com.parkar.app.ui.theme.WarningAmber
+import android.widget.Toast
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreen(
@@ -62,7 +68,19 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val walkingRouteEnabled by viewModel.walkingRouteEnabled.collectAsStateWithLifecycle()
     var confirmClear by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    /** Optional feature: walking route from here to the car on OpenStreetMap. */
+    fun openRoute(spot: ParkingSpot) {
+        scope.launch {
+            val here = viewModel.currentLocation()
+            val opened = context.openWalkingRoute(here?.latitude, here?.longitude, spot.latitude, spot.longitude)
+            if (!opened) Toast.makeText(context, R.string.error_no_browser, Toast.LENGTH_LONG).show()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -85,6 +103,12 @@ fun HomeScreen(
                     onFindCar = { onFindCar(s.spot.isIndoor) },
                     onOpenCompass = onOpenCompass,
                     onClear = { confirmClear = true },
+                    // Only when enabled in Settings, and only for spots with a GPS position.
+                    onWalkingRoute = if (walkingRouteEnabled && s.spot.horizontalAccuracy >= 0f) {
+                        { openRoute(s.spot) }
+                    } else {
+                        null
+                    },
                 )
             }
         }
@@ -141,6 +165,8 @@ private fun ActiveSpotContent(
     onFindCar: () -> Unit,
     onOpenCompass: () -> Unit,
     onClear: () -> Unit,
+    /** Null = feature off (Settings) or no GPS position saved. */
+    onWalkingRoute: (() -> Unit)?,
 ) {
     // Re-compose every 30 s so "parked 25 min ago" and the paid timer stay fresh.
     val now by produceState(System.currentTimeMillis()) {
@@ -199,6 +225,13 @@ private fun ActiveSpotContent(
                 text = stringResource(R.string.action_compass),
                 icon = Icons.Filled.Navigation,
                 onClick = onOpenCompass,
+            )
+        }
+        onWalkingRoute?.let {
+            BigOutlinedButton(
+                text = stringResource(R.string.action_walking_route),
+                icon = Icons.Filled.Map,
+                onClick = it,
             )
         }
         BigOutlinedButton(

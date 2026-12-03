@@ -18,6 +18,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -40,6 +42,17 @@ class LocationTracker @Inject constructor(
     fun isLocationEnabled(): Boolean {
         val lm = context.getSystemService(LocationManager::class.java) ?: return false
         return LocationManagerCompat.isLocationEnabled(lm)
+    }
+
+    /** Last position known by the phone (instant, may be a few minutes old). Null if none or no permission. */
+    @SuppressLint("MissingPermission") // checked just below
+    suspend fun lastKnownLocation(): Location? {
+        if (!hasPermission()) return null
+        return suspendCancellableCoroutine { cont ->
+            client.lastLocation
+                .addOnSuccessListener { cont.resume(it) }
+                .addOnFailureListener { cont.resume(null) }
+        }
     }
 
     /**

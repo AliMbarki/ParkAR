@@ -166,4 +166,11 @@
     <string name="ar_check_failed">Impossible de vérifier ARCore (pas de réseau ?). Réessayez ou utilisez la boussole 2D.</string>
     <string name="ar_session_failed">La session AR a échoué (caméra occupée ?). Revenez en arrière et réessayez.</string>
     <string name="ar_not_starting">L\'AR ne démarre pas sur cet appareil (ARCore absent ou non pris en charge, par ex. sur un émulateur).</string>
+
+    <!-- Optional walking route (OpenStreetMap) -->
+    <string name="settings_walking_route">Itinéraire à pied (OpenStreetMap)</string>
+    <string name="settings_walking_route_desc">Ajoute un bouton qui ouvre le chemin à pied le plus court jusqu\'à la voiture sur OpenStreetMap (gratuit). Votre position et celle de la voiture sont alors envoyées à openstreetmap.org.</string>
+    <string name="action_walking_route">Itinéraire à pied (OpenStreetMap)</string>
+    <string name="ar_far_away">Votre voiture est loin. Suivez l\'itinéraire à pied, puis revenez à l\'AR pour les derniers mètres.</string>
+    <string name="error_no_browser">Aucun navigateur ni application de cartes pour ouvrir l\'itinéraire.</string>
 </resources>

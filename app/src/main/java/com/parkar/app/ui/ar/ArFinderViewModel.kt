@@ -68,6 +68,8 @@ class ArFinderViewModel @Inject constructor(
     val aiEnabled = settings.aiDetectionEnabled
     val showDebug = settings.showDebug
     val vibrationEnabled = settings.vibrationEnabled
+    /** Optional "Walking route (OpenStreetMap)" card when the car is far away. */
+    val walkingRouteEnabled = settings.walkingRouteEnabled
 
     private val _debug = MutableStateFlow(ArDebugInfo())
     val debug: StateFlow<ArDebugInfo> = _debug.asStateFlow()
@@ -178,6 +180,9 @@ class ArFinderViewModel @Inject constructor(
     }
 
     fun setAiEnabled(enabled: Boolean) = settings.setAiDetectionEnabled(enabled)
+
+    /** Latest GPS fix, used as the start of the walking route. */
+    fun currentGps(): Location? = gps
 
     /** Arrived under 5 m; leave the "arrived" state only beyond 10 m (no flicker). */
     private fun updateArrival() {

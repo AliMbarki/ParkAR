@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
+import android.widget.Toast
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -25,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -36,6 +39,7 @@ import com.parkar.app.ai.AiState
 import com.parkar.app.ar.NavMode
 import com.parkar.app.ui.components.MessageCard
 import com.parkar.app.ui.components.formatDistance
+import com.parkar.app.ui.components.openWalkingRoute
 import com.parkar.app.ui.theme.SuccessGreen
 import io.github.sceneview.ar.ARCoreAvailability
 import io.github.sceneview.ar.ARSceneView
@@ -65,6 +69,8 @@ fun ArFinderScreen(
     val sessionError by viewModel.sessionError.collectAsStateWithLifecycle()
     val arrived by viewModel.arrived.collectAsStateWithLifecycle()
     val geoEnabled by viewModel.geospatialEnabled.collectAsStateWithLifecycle()
+    val walkingRouteEnabled by viewModel.walkingRouteEnabled.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val hasFrames by viewModel.hasFrames.collectAsStateWithLifecycle()
     var availability by remember { mutableStateOf<ARCoreAvailability?>(null) }
     // Safety net: no AR frame after 15 s (e.g. ARCore missing on an emulator) -> explain + offer the compass.
@@ -147,6 +153,29 @@ fun ArFinderScreen(
             }
             aiStatusText(ai)?.let { ArHint(it) }
 
+            // Optional (Settings): far from the car, a walking route on OpenStreetMap is easier than AR.
+            val distance = nav.distanceM
+            val car = spot
+            if (walkingRouteEnabled && car != null && distance != null && distance > FAR_AWAY_M) {
+                ArInfoCard {
+                    Text(
+                        stringResource(R.string.ar_far_away),
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Spacer(Modifier.padding(4.dp))
+                    FilledTonalButton(onClick = {
+                        val here = viewModel.currentGps()
+                        val opened = context.openWalkingRoute(here?.latitude, here?.longitude, car.latitude, car.longitude)
+                        if (!opened) Toast.makeText(context, R.string.error_no_browser, Toast.LENGTH_LONG).show()
+                    }) {
+                        Icon(Icons.Filled.Map, contentDescription = null)
+                        Spacer(Modifier.padding(4.dp))
+                        Text(stringResource(R.string.action_walking_route))
+                    }
+                }
+            }
+
             Spacer(Modifier.weight(1f))
 
             if (showDebug) {
@@ -180,6 +209,9 @@ fun ArFinderScreen(
         }
     }
 }
+
+/** Beyond this distance AR arrows are impractical: suggest the walking route (if enabled). */
+private const val FAR_AWAY_M = 300.0
 
 private fun modeLabel(mode: NavMode, geoEnabled: Boolean): Int = when (mode) {
     NavMode.GEOSPATIAL -> R.string.mode_geospatial

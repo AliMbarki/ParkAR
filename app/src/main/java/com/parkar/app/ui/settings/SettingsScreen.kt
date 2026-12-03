@@ -36,6 +36,8 @@ class SettingsViewModel @Inject constructor(private val settings: AppSettings) :
     val vibrationEnabled = settings.vibrationEnabled
     val aiEnabled = settings.aiDetectionEnabled
     val showDebug = settings.showDebug
+    val walkingRoute = settings.walkingRouteEnabled
+    fun setWalkingRoute(enabled: Boolean) = settings.setWalkingRouteEnabled(enabled)
     fun setVibrationEnabled(enabled: Boolean) = settings.setVibrationEnabled(enabled)
     fun setAiEnabled(enabled: Boolean) = settings.setAiDetectionEnabled(enabled)
     fun setShowDebug(enabled: Boolean) = settings.setShowDebug(enabled)
@@ -46,6 +48,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
     val vibration by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
     val ai by viewModel.aiEnabled.collectAsStateWithLifecycle()
     val debug by viewModel.showDebug.collectAsStateWithLifecycle()
+    val walkingRoute by viewModel.walkingRoute.collectAsStateWithLifecycle()
 
     Scaffold(topBar = { ParkArTopBar(stringResource(R.string.settings_title), onBack = onBack) }) { padding ->
         Column(
@@ -75,6 +78,13 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                 description = stringResource(R.string.settings_debug_desc),
                 checked = debug,
                 onChange = viewModel::setShowDebug,
+            )
+            HorizontalDivider()
+            SettingSwitch(
+                title = stringResource(R.string.settings_walking_route),
+                description = stringResource(R.string.settings_walking_route_desc),
+                checked = walkingRoute,
+                onChange = viewModel::setWalkingRoute,
             )
             HorizontalDivider()
             Text(

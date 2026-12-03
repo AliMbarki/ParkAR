@@ -154,4 +154,11 @@
     <string name="ar_check_failed">Could not check ARCore (no network?). Try again or use the 2D compass.</string>
     <string name="ar_session_failed">The AR session failed (camera busy?). Go back and try again.</string>
     <string name="ar_not_starting">AR is not starting on this device (ARCore missing or unsupported, e.g. on an emulator).</string>
+
+    <!-- Optional walking route (OpenStreetMap) -->
+    <string name="settings_walking_route">Walking route (OpenStreetMap)</string>
+    <string name="settings_walking_route_desc">Adds a button that opens the shortest walking route to the car on OpenStreetMap (free). Your position and the car’s are then sent to openstreetmap.org.</string>
+    <string name="action_walking_route">Walking route (OpenStreetMap)</string>
+    <string name="ar_far_away">Your car is far away. Follow the walking route, then come back to AR for the last metres.</string>
+    <string name="error_no_browser">No browser or map app can open the route.</string>
 </resources>

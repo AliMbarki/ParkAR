@@ -16,6 +16,7 @@
 | 🏢 | **Underground mode:** scan a printed marker on a pillar to get an arrow to your car's pillar, "Level -2 · 34 m", "Go to level X first" | **Marker-based:** ARCore **Augmented Images** |
 | 🚗 | **AI:** every car is outlined, and yours turns green: "This is your car!" | **Superimposition** of 3D arrows/pin and 2D boxes; on-device **object detection + OCR** |
 | 🛟 | 2D compass finder when AR isn't available | — |
+| 🗺️ | **Optional** (Settings, off by default): shortest **walking route** back to the car on **OpenStreetMap**, free and without an API key. Useful after exploring a city on foot. | — |
 | ⚙️ | Settings: vibration, AI on/off, **debug overlay** (FPS, inference time, tracking state) | — |
 
 UI in **French** by default, with **English** when the phone is in English.
