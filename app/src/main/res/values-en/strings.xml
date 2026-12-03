@@ -161,4 +161,11 @@
     <string name="action_walking_route">Walking route (OpenStreetMap)</string>
     <string name="ar_far_away">Your car is far away. Follow the walking route, then come back to AR for the last metres.</string>
     <string name="error_no_browser">No browser or map app can open the route.</string>
+
+    <!-- Street routing (AR arrows follow the walking route) -->
+    <string name="route_following">Arrows follow the streets (OpenStreetMap)</string>
+    <string name="route_loading">Computing the walking route…</string>
+    <string name="route_unavailable">Route unavailable (no internet): straight-line direction</string>
+    <string name="settings_street_routing">Arrows follow the streets</string>
+    <string name="settings_street_routing_desc">In AR, the arrows follow the OpenStreetMap walking route instead of a straight line through buildings. Your position and the car’s are sent to OpenStreetMap’s routing server.</string>
 </resources>

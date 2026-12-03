@@ -8,6 +8,7 @@ import com.google.ar.core.Session
 import com.google.ar.core.TrackingState
 import com.google.ar.core.VpsAvailability
 import com.parkar.app.location.GeoMath
+import com.parkar.app.routing.RouteFollower
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +37,8 @@ data class OutdoorArState(
     val vpsAvailable: Boolean? = null,
     val earthStatus: String = "-",
     val geoHorizontalAccuracyM: Double? = null,
+    /** True when the arrows follow the OpenStreetMap walking route (not a straight line). */
+    val followingRoute: Boolean = false,
 )
 
 /**
@@ -69,7 +72,15 @@ class OutdoorNavigator {
         gps: Location?,
         /** Heading of the camera direction, degrees from true north (null = no compass). */
         compassHeading: Float?,
+        /**
+         * Street routing (OpenStreetMap): the point to walk toward now, on the walking route.
+         * Null = no route (setting off, offline, or close to the car): point straight at the car.
+         */
+        steer: RouteFollower.Steer? = null,
     ) {
+        // Where the arrows point: the next point on the walking route, or the car itself.
+        val targetLat = steer?.target?.lat ?: carLat
+        val targetLng = steer?.target?.lng ?: carLng
         val camera = frame.camera
         if (camera.trackingState != TrackingState.TRACKING) {
             emit(_state.value.copy(cameraTracking = false, arrows = emptyList()))
@@ -101,10 +112,11 @@ class OutdoorNavigator {
             if (earthAnchor == null) {
                 earthAnchor = earth.createAnchor(carLat, carLng, carAltitude, 0f, 0f, 0f, 1f)
             }
-            // Car position in AR world coordinates, straight from ARCore.
-            val carPose = earth.getPose(carLat, carLng, carAltitude, 0f, 0f, 0f, 1f)
-            val yaw = ArMath.yawOf(carPose.tx() - camPose.tx(), carPose.tz() - camPose.tz())
-            val distance = GeoMath.distanceMeters(geoPose.latitude, geoPose.longitude, carLat, carLng)
+            // Target position in AR world coordinates, straight from ARCore.
+            val targetPose = earth.getPose(targetLat, targetLng, carAltitude, 0f, 0f, 0f, 1f)
+            val yaw = ArMath.yawOf(targetPose.tx() - camPose.tx(), targetPose.tz() - camPose.tz())
+            val distance = steer?.remainingM
+                ?: GeoMath.distanceMeters(geoPose.latitude, geoPose.longitude, carLat, carLng)
             emit(
                 OutdoorArState(
                     mode = NavMode.GEOSPATIAL,
@@ -116,6 +128,7 @@ class OutdoorNavigator {
                     vpsAvailable = vpsAvailable,
                     earthStatus = "${earth.earthState.name} / ${earth.trackingState.name}",
                     geoHorizontalAccuracyM = geoPose.horizontalAccuracy,
+                    followingRoute = steer != null,
                 ),
             )
             return
@@ -139,14 +152,17 @@ class OutdoorNavigator {
         // lot: ARCore's yaw is stable, the compass is noisy.
         val rawOffset = compassHeading - camYaw
         compassToWorldOffset = GeoMath.smoothAngle(compassToWorldOffset, ArMath.normalize(rawOffset), 0.05f)
-        val bearing = GeoMath.bearingDegrees(gps.latitude, gps.longitude, carLat, carLng).toFloat()
-        val yaw = ArMath.normalize(bearing - compassToWorldOffset!!)
-        val distance = GeoMath.distanceMeters(gps.latitude, gps.longitude, carLat, carLng)
+        val offset = compassToWorldOffset!!
+        val bearing = GeoMath.bearingDegrees(gps.latitude, gps.longitude, targetLat, targetLng).toFloat()
+        val yaw = ArMath.normalize(bearing - offset)
+        val straightToCar = GeoMath.distanceMeters(gps.latitude, gps.longitude, carLat, carLng)
+        val distance = steer?.remainingM ?: straightToCar
 
         // Show the pin over the estimated car position once it is close enough to be visible.
-        val pin = if (distance < PIN_MAX_DISTANCE_M) {
-            val (dx, dz) = ArMath.directionOf(yaw)
-            WorldPoint(camPose.tx() + dx * distance.toFloat(), groundY, camPose.tz() + dz * distance.toFloat())
+        val pin = if (straightToCar < PIN_MAX_DISTANCE_M) {
+            val carYaw = ArMath.normalize(GeoMath.bearingDegrees(gps.latitude, gps.longitude, carLat, carLng).toFloat() - offset)
+            val (dx, dz) = ArMath.directionOf(carYaw)
+            WorldPoint(camPose.tx() + dx * straightToCar.toFloat(), groundY, camPose.tz() + dz * straightToCar.toFloat())
         } else {
             null
         }
@@ -161,6 +177,7 @@ class OutdoorNavigator {
                 vpsAvailable = vpsAvailable,
                 earthStatus = earth?.let { "${it.earthState.name} / ${it.trackingState.name}" } ?: "OFF",
                 geoHorizontalAccuracyM = geoPose?.horizontalAccuracy,
+                followingRoute = steer != null,
             ),
         )
     }

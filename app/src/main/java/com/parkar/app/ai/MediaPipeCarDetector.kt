@@ -45,8 +45,9 @@ class MediaPipeCarDetector(context: Context) : CarDetector {
     companion object {
         const val MODEL_PATH = "models/efficientdet_lite0.tflite"
         private const val MAX_RESULTS = 6
-        private const val MIN_SCORE = 0.5f
-        /** COCO class names we care about. */
-        private val VEHICLE_CLASSES = listOf("car", "truck", "motorcycle")
+        /** 0.5 let through too many random objects labelled "car": 0.6 keeps real cars only. */
+        private const val MIN_SCORE = 0.6f
+        /** COCO class names we care about: cars (and vans/pickups, which COCO calls "truck"). */
+        private val VEHICLE_CLASSES = listOf("car", "truck")
     }
 }

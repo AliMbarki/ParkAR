@@ -42,7 +42,11 @@ android {
     }
 
     buildTypes {
+        // Release = the build to test on a phone and to demo: much faster than debug
+        // (no debugger hooks, fully optimised Compose). Signed with the local debug key so it
+        // installs like the debug APK; use a real keystore before publishing on the Play Store.
         release {
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }

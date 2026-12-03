@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.ar.core.Config
 import com.parkar.app.R
 import com.parkar.app.ai.AiState
+import com.parkar.app.ar.ArPerformance
 import com.parkar.app.ar.NavMode
 import com.parkar.app.ui.components.MessageCard
 import com.parkar.app.ui.components.formatDistance
@@ -70,6 +71,7 @@ fun ArFinderScreen(
     val arrived by viewModel.arrived.collectAsStateWithLifecycle()
     val geoEnabled by viewModel.geospatialEnabled.collectAsStateWithLifecycle()
     val walkingRouteEnabled by viewModel.walkingRouteEnabled.collectAsStateWithLifecycle()
+    val routeStatus by viewModel.routeStatus.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val hasFrames by viewModel.hasFrames.collectAsStateWithLifecycle()
     var availability by remember { mutableStateOf<ARCoreAvailability?>(null) }
@@ -105,6 +107,7 @@ fun ArFinderScreen(
             modelLoader = modelLoader,
             planeFindingMode = Config.PlaneFindingMode.HORIZONTAL,
             planeRenderer = true,
+            sessionCameraConfig = ArPerformance::efficientCameraConfig, // 30 fps, small image: smoother
             sessionConfiguration = viewModel::configureSession,
             onSessionUpdated = viewModel::onFrame,
             onSessionFailed = viewModel::onSessionFailed,
@@ -133,6 +136,10 @@ fun ArFinderScreen(
                     }
                     Spacer(Modifier.padding(2.dp))
                     ArHint(stringResource(R.string.find_mode, stringResource(modeLabel(nav.mode, geoEnabled))))
+                    routeStatusText(routeStatus)?.let {
+                        Spacer(Modifier.padding(2.dp))
+                        ArHint(it)
+                    }
                 }
             }
 
@@ -208,6 +215,15 @@ fun ArFinderScreen(
             }
         }
     }
+}
+
+/** Whether the arrows follow the streets (OpenStreetMap) or point in a straight line. */
+@Composable
+private fun routeStatusText(status: ArFinderViewModel.RouteStatus): String? = when (status) {
+    ArFinderViewModel.RouteStatus.FOLLOWING -> stringResource(R.string.route_following)
+    ArFinderViewModel.RouteStatus.LOADING -> stringResource(R.string.route_loading)
+    ArFinderViewModel.RouteStatus.UNAVAILABLE -> stringResource(R.string.route_unavailable)
+    ArFinderViewModel.RouteStatus.OFF -> null
 }
 
 /** Beyond this distance AR arrows are impractical: suggest the walking route (if enabled). */

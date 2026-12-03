@@ -24,7 +24,7 @@ import kotlin.math.min
  * boxes can be drawn exactly over the cars (superimposition).
  */
 class CameraFrame private constructor(
-    private val nv21: ByteArray,
+    private val planes: List<PlaneCopy>,
     val width: Int,
     val height: Int,
     /** View position of image pixels (0,0), (width,0) and (0,height). */
@@ -45,8 +45,9 @@ class CameraFrame private constructor(
         }
     }
 
-    /** Upright bitmap for the detector (cars must not be sideways). */
+    /** Upright bitmap for the detector (cars must not be sideways). Call from a background thread. */
     fun toUprightBitmap(): Bitmap? {
+        val nv21 = toNv21()
         val out = ByteArrayOutputStream()
         if (!YuvImage(nv21, ImageFormat.NV21, width, height, null).compressToJpeg(Rect(0, 0, width, height), 85, out)) {
             return null
@@ -56,6 +57,37 @@ class CameraFrame private constructor(
         if (uprightRotation == 0) return raw
         val matrix = Matrix().apply { postRotate(uprightRotation.toFloat()) }
         return Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true)
+    }
+
+    /** Packs the 3 YUV_420_888 plane copies into one NV21 array (Y plane, then interleaved V/U). */
+    private fun toNv21(): ByteArray {
+        val out = ByteArray(width * height * 3 / 2)
+        val (y, u, v) = planes
+        var pos = 0
+        for (row in 0 until height) {
+            System.arraycopy(y.bytes, row * y.rowStride, out, pos, min(width, y.bytes.size - row * y.rowStride))
+            pos += width
+        }
+        for (row in 0 until height / 2) {
+            for (col in 0 until width / 2) {
+                out[pos++] = v.bytes[min(row * v.rowStride + col * v.pixelStride, v.bytes.size - 1)]
+                out[pos++] = u.bytes[min(row * u.rowStride + col * u.pixelStride, u.bytes.size - 1)]
+            }
+        }
+        return out
+    }
+
+    /** Raw bytes of one image plane, copied so ARCore's image can be released right away. */
+    private class PlaneCopy(val bytes: ByteArray, val rowStride: Int, val pixelStride: Int) {
+        companion object {
+            fun of(plane: Image.Plane): PlaneCopy {
+                val buffer = plane.buffer
+                buffer.rewind()
+                val bytes = ByteArray(buffer.remaining())
+                buffer.get(bytes)
+                return PlaneCopy(bytes, plane.rowStride, plane.pixelStride)
+            }
+        }
     }
 
     /** Converts a box from upright-bitmap pixels to screen (view) pixels. */
@@ -97,44 +129,15 @@ class CameraFrame private constructor(
             frame.acquireCameraImage().use { image ->
                 val w = image.width
                 val h = image.height
-                val nv21 = yuv420ToNv21(image)
+                // Only a fast bulk copy here (render thread); the pixel shuffling happens later in the background.
+                val planes = image.planes.map { PlaneCopy.of(it) }
                 val img = floatArrayOf(0f, 0f, w.toFloat(), 0f, 0f, h.toFloat())
                 val view = FloatArray(6)
                 frame.transformCoordinates2d(Coordinates2d.IMAGE_PIXELS, img, Coordinates2d.VIEW, view)
-                CameraFrame(nv21, w, h, PointF(view[0], view[1]), PointF(view[2], view[3]), PointF(view[4], view[5]))
+                CameraFrame(planes, w, h, PointF(view[0], view[1]), PointF(view[2], view[3]), PointF(view[4], view[5]))
             }
         } catch (_: Exception) {
             null
-        }
-
-        /** Packs the 3 YUV_420_888 planes into one NV21 array (Y plane, then interleaved V/U). */
-        private fun yuv420ToNv21(image: Image): ByteArray {
-            val w = image.width
-            val h = image.height
-            val out = ByteArray(w * h * 3 / 2)
-            val y = image.planes[0]
-            val u = image.planes[1]
-            val v = image.planes[2]
-            // Y
-            val yBuf = y.buffer
-            var pos = 0
-            for (row in 0 until h) {
-                yBuf.position(row * y.rowStride)
-                yBuf.get(out, pos, w)
-                pos += w
-            }
-            // VU interleaved, subsampled 2x2
-            val uBuf = u.buffer
-            val vBuf = v.buffer
-            for (row in 0 until h / 2) {
-                for (col in 0 until w / 2) {
-                    val uIndex = row * u.rowStride + col * u.pixelStride
-                    val vIndex = row * v.rowStride + col * v.pixelStride
-                    out[pos++] = vBuf.get(min(vIndex, vBuf.limit() - 1))
-                    out[pos++] = uBuf.get(min(uIndex, uBuf.limit() - 1))
-                }
-            }
-            return out
         }
 
         /** Intersection over union of two boxes (0 = disjoint, 1 = identical). */

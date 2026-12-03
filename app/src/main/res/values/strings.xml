@@ -173,4 +173,11 @@
     <string name="action_walking_route">Itinéraire à pied (OpenStreetMap)</string>
     <string name="ar_far_away">Votre voiture est loin. Suivez l\'itinéraire à pied, puis revenez à l\'AR pour les derniers mètres.</string>
     <string name="error_no_browser">Aucun navigateur ni application de cartes pour ouvrir l\'itinéraire.</string>
+
+    <!-- Street routing (AR arrows follow the walking route) -->
+    <string name="route_following">Les flèches suivent les rues (OpenStreetMap)</string>
+    <string name="route_loading">Calcul de l\'itinéraire à pied…</string>
+    <string name="route_unavailable">Itinéraire indisponible (pas d\'internet) : direction en ligne droite</string>
+    <string name="settings_street_routing">Flèches qui suivent les rues</string>
+    <string name="settings_street_routing_desc">En AR, les flèches suivent le chemin à pied d\'OpenStreetMap au lieu d\'une ligne droite à travers les bâtiments. Votre position et celle de la voiture sont envoyées au serveur d\'itinéraires d\'OpenStreetMap.</string>
 </resources>

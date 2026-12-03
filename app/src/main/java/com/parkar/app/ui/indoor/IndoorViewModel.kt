@@ -11,6 +11,7 @@ import com.google.ar.core.TrackingFailureReason
 import com.parkar.app.ai.AiState
 import com.parkar.app.ai.CarFinderAnalyzer
 import com.parkar.app.ar.ArMath
+import com.parkar.app.ar.ArPerformance
 import com.parkar.app.data.ParkingRepository
 import com.parkar.app.data.ParkingSpot
 import com.parkar.app.feedback.ProximityVibrator
@@ -94,6 +95,7 @@ class IndoorViewModel @Inject constructor(
             databaseApplied = true
         }
         config.focusMode = Config.FocusMode.AUTO // sharp markers at short distance
+        ArPerformance.applyLightweightConfig(config)
     }
 
     fun onFrame(session: Session, frame: Frame) {

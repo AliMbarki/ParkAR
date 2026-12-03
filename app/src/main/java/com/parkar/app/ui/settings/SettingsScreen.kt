@@ -37,6 +37,8 @@ class SettingsViewModel @Inject constructor(private val settings: AppSettings) :
     val aiEnabled = settings.aiDetectionEnabled
     val showDebug = settings.showDebug
     val walkingRoute = settings.walkingRouteEnabled
+    val streetRouting = settings.streetRoutingEnabled
+    fun setStreetRouting(enabled: Boolean) = settings.setStreetRoutingEnabled(enabled)
     fun setWalkingRoute(enabled: Boolean) = settings.setWalkingRouteEnabled(enabled)
     fun setVibrationEnabled(enabled: Boolean) = settings.setVibrationEnabled(enabled)
     fun setAiEnabled(enabled: Boolean) = settings.setAiDetectionEnabled(enabled)
@@ -49,6 +51,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
     val ai by viewModel.aiEnabled.collectAsStateWithLifecycle()
     val debug by viewModel.showDebug.collectAsStateWithLifecycle()
     val walkingRoute by viewModel.walkingRoute.collectAsStateWithLifecycle()
+    val streetRouting by viewModel.streetRouting.collectAsStateWithLifecycle()
 
     Scaffold(topBar = { ParkArTopBar(stringResource(R.string.settings_title), onBack = onBack) }) { padding ->
         Column(
@@ -78,6 +81,13 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                 description = stringResource(R.string.settings_debug_desc),
                 checked = debug,
                 onChange = viewModel::setShowDebug,
+            )
+            HorizontalDivider()
+            SettingSwitch(
+                title = stringResource(R.string.settings_street_routing),
+                description = stringResource(R.string.settings_street_routing_desc),
+                checked = streetRouting,
+                onChange = viewModel::setStreetRouting,
             )
             HorizontalDivider()
             SettingSwitch(

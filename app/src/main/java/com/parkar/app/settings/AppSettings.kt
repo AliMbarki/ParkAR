@@ -35,6 +35,15 @@ class AppSettings @Inject constructor(
         _walkingRouteEnabled.value = enabled
     }
 
+    /** AR arrows follow the streets (OpenStreetMap walking route) instead of a straight line. */
+    private val _streetRoutingEnabled = MutableStateFlow(prefs.getBoolean(KEY_STREET_ROUTING, true))
+    val streetRoutingEnabled: StateFlow<Boolean> = _streetRoutingEnabled.asStateFlow()
+
+    fun setStreetRoutingEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_STREET_ROUTING, enabled).apply()
+        _streetRoutingEnabled.value = enabled
+    }
+
     fun setVibrationEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_VIBRATION, enabled).apply()
         _vibrationEnabled.value = enabled
@@ -55,5 +64,6 @@ class AppSettings @Inject constructor(
         const val KEY_AI = "ai_detection_enabled"
         const val KEY_DEBUG = "show_debug"
         const val KEY_WALKING_ROUTE = "walking_route_enabled"
+        const val KEY_STREET_ROUTING = "street_routing_enabled"
     }
 }

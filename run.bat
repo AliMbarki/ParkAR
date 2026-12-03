@@ -31,7 +31,7 @@ if errorlevel 1 (
 )
 
 echo === Compilation et installation de ParkAR... ===
-call gradlew.bat installDebug
+call gradlew.bat installRelease
 if errorlevel 1 (
     echo [ERREUR] La compilation ou l'installation a echoue. Voir les messages ci-dessus.
     goto :fail

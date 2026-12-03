@@ -13,6 +13,7 @@ import com.parkar.app.BuildConfig
 import com.parkar.app.ai.AiState
 import com.parkar.app.ai.CarFinderAnalyzer
 import com.parkar.app.ar.ArMath
+import com.parkar.app.ar.ArPerformance
 import com.parkar.app.ar.OutdoorArState
 import com.parkar.app.ar.OutdoorNavigator
 import com.parkar.app.data.ParkingRepository
@@ -21,6 +22,9 @@ import com.parkar.app.feedback.ProximityVibrator
 import com.parkar.app.location.GeoMath
 import com.parkar.app.location.HeadingSensor
 import com.parkar.app.location.LocationTracker
+import com.parkar.app.routing.GeoPoint
+import com.parkar.app.routing.OsmRouting
+import com.parkar.app.routing.RouteFollower
 import com.parkar.app.settings.AppSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -117,14 +121,17 @@ class ArFinderViewModel @Inject constructor(
         val useGeo = BuildConfig.HAS_ARCORE_API_KEY && geoSupported
         config.geospatialMode = if (useGeo) Config.GeospatialMode.ENABLED else Config.GeospatialMode.DISABLED
         _geospatialEnabled.value = useGeo
+        ArPerformance.applyLightweightConfig(config)
     }
 
     fun onFrame(session: Session, frame: Frame) {
         fps.tick()
         if (!_hasFrames.value) _hasFrames.value = true
         val car = spot.value ?: return
-        navigator.update(session, frame, car.latitude, car.longitude, gps, compassHeading)
-        analyzer.onFrame(frame)
+        navigator.update(session, frame, car.latitude, car.longitude, gps, compassHeading, steerTowardCar(car))
+        // The AI only matters near the car: far away it would just burn battery and slow AR down.
+        val distance = nav.value.distanceM
+        if (distance == null || distance < AI_MAX_DISTANCE_M) analyzer.onFrame(frame)
         updateArrival()
 
         val now = System.currentTimeMillis()
@@ -136,6 +143,58 @@ class ArFinderViewModel @Inject constructor(
                 earthState = nav.value.earthStatus,
                 planes = session.getAllTrackables(com.google.ar.core.Plane::class.java).size,
             )
+        }
+    }
+
+    // ---------- Street routing (OpenStreetMap): arrows follow the streets ----------
+
+    enum class RouteStatus { OFF, LOADING, FOLLOWING, UNAVAILABLE }
+
+    private val _routeStatus = MutableStateFlow(RouteStatus.OFF)
+    val routeStatus: StateFlow<RouteStatus> = _routeStatus.asStateFlow()
+
+    private var follower: RouteFollower? = null
+    private var routeJob: Job? = null
+    private var lastRouteRequestMs = 0L
+
+    /**
+     * Where the arrows should point now: a point ~20 m ahead on the walking route.
+     * Null = point straight at the car (routing off, no route yet / offline, or the car is close).
+     */
+    private fun steerTowardCar(car: ParkingSpot): RouteFollower.Steer? {
+        if (!settings.streetRoutingEnabled.value) {
+            _routeStatus.value = RouteStatus.OFF
+            return null
+        }
+        val here = gps ?: return null
+        val position = GeoPoint(here.latitude, here.longitude)
+        val straight = GeoMath.distanceMeters(here.latitude, here.longitude, car.latitude, car.longitude)
+        if (straight < STRAIGHT_LINE_BELOW_M) return null // last metres: straight to the car (AR + AI take over)
+
+        val current = follower
+        if (current == null) {
+            requestRoute(position, GeoPoint(car.latitude, car.longitude))
+            return null
+        }
+        val steer = current.steer(position)
+        // Took another street? Ask for a new route (at most every 15 s).
+        if (steer.offRouteM > OFF_ROUTE_M) requestRoute(position, GeoPoint(car.latitude, car.longitude))
+        return steer
+    }
+
+    private fun requestRoute(from: GeoPoint, to: GeoPoint) {
+        val now = System.currentTimeMillis()
+        if (routeJob?.isActive == true || now - lastRouteRequestMs < ROUTE_RETRY_MS) return
+        lastRouteRequestMs = now
+        if (follower == null) _routeStatus.value = RouteStatus.LOADING
+        routeJob = viewModelScope.launch {
+            val route = OsmRouting.walkingRoute(from, to)
+            if (route != null) {
+                follower = RouteFollower(route)
+                _routeStatus.value = RouteStatus.FOLLOWING
+            } else if (follower == null) {
+                _routeStatus.value = RouteStatus.UNAVAILABLE // offline: straight line, retried later
+            }
         }
     }
 
@@ -195,6 +254,16 @@ class ArFinderViewModel @Inject constructor(
             GeomagneticField(it.latitude.toFloat(), it.longitude.toFloat(), it.altitude.toFloat(), System.currentTimeMillis()).declination
         } ?: 0f
         return GeoMath.normalize(magnetic + declination)
+    }
+
+    private companion object {
+        /** Run the car detector only within this distance of the car. */
+        const val AI_MAX_DISTANCE_M = 80.0
+        /** Closer than this, the arrows point straight at the car. */
+        const val STRAIGHT_LINE_BELOW_M = 25.0
+        /** Further than this from the route = the user took another way: new route. */
+        const val OFF_ROUTE_M = 40.0
+        const val ROUTE_RETRY_MS = 15_000L
     }
 
     override fun onCleared() {

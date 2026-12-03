@@ -66,6 +66,8 @@ class CarFinderAnalyzer(
     private var matchedBox: RectF? = null
     private var matchedAtMs = 0L
     private var announced = false
+    /** Boxes of the previous analysed frame, for the 2-frame confirmation. */
+    private var previousBoxes: List<RectF> = emptyList()
 
     @Volatile var savedPlate: String? = null
     @Volatile var enabled: Boolean = true
@@ -116,8 +118,18 @@ class CarFinderAnalyzer(
 
     private suspend fun analyse(cameraFrame: CameraFrame, det: CarDetector, fps: Float) {
         val bitmap = cameraFrame.toUprightBitmap() ?: return
-        val result = det.detect(bitmap)
+        val raw = det.detect(bitmap)
         val now = SystemClock.elapsedRealtime()
+
+        // Filter out false positives:
+        // 1. tiny boxes (far away or noise) can't be checked anyway;
+        // 2. a box is shown only if a box was ALSO found at the same place in the previous frame.
+        //    Real cars stay put; random objects briefly mistaken for a car don't.
+        val minArea = bitmap.width * bitmap.height * MIN_BOX_AREA_FRACTION
+        val bigEnough = raw.vehicles.filter { it.box.width() * it.box.height() >= minArea }
+        val confirmed = bigEnough.filter { v -> previousBoxes.any { CameraFrame.iou(it, v.box) > 0.3f } }
+        previousBoxes = bigEnough.map { it.box }
+        val result = DetectionResult(confirmed, raw.inferenceTimeMs)
 
         // Keep following the box already recognised as the user's car (no need to re-OCR every frame).
         val previous = matchedBox?.takeIf { now - matchedAtMs < MATCH_MEMORY_MS }
@@ -193,5 +205,7 @@ class CarFinderAnalyzer(
         const val FRAME_INTERVAL_MS = 200L // ~5 analysed frames per second
         const val OCR_INTERVAL_MS = 600L
         const val MATCH_MEMORY_MS = 3_000L
+        /** A box must cover at least 2 % of the image (a car further than ~25 m is too small to matter). */
+        const val MIN_BOX_AREA_FRACTION = 0.02f
     }
 }

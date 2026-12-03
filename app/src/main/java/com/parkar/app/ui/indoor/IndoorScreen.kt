@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.ar.core.Config
 import com.parkar.app.R
+import com.parkar.app.ar.ArPerformance
 import com.parkar.app.indoor.MarkerRepository
 import com.parkar.app.ui.ar.ArBackButton
 import com.parkar.app.ui.ar.ArHeadline
@@ -103,6 +104,7 @@ fun IndoorScreen(
             modelLoader = modelLoader,
             planeFindingMode = Config.PlaneFindingMode.DISABLED, // markers only: saves battery
             planeRenderer = false,
+            sessionCameraConfig = ArPerformance::efficientCameraConfig, // 30 fps, small image: smoother
             sessionConfiguration = viewModel::configureSession,
             onSessionUpdated = viewModel::onFrame,
             onSessionFailed = viewModel::onSessionFailed,
