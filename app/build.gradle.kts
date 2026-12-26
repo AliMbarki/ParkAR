@@ -28,12 +28,6 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
-        // Native libraries (Filament, MediaPipe, ARCore) only for 64-bit ARM phones + the x86_64 emulator:
-        // halves the APK size. Every ARCore-capable phone today is arm64.
-        ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64")
-        }
-
         // Used from week 2 by the ARCore Geospatial API (AndroidManifest meta-data).
         val arcoreApiKey = localProps.getProperty("ARCORE_API_KEY", "").trim()
         manifestPlaceholders["arcoreApiKey"] = arcoreApiKey
@@ -42,12 +36,21 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Phones + the x86_64 emulator.
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        }
         // Release = the build to test on a phone and to demo: much faster than debug
         // (no debugger hooks, fully optimised Compose). Signed with the local debug key so it
         // installs like the debug APK; use a real keystore before publishing on the Play Store.
         release {
             signingConfig = signingConfigs.getByName("debug")
-            isMinifyEnabled = false
+            // Native libraries (Filament, MediaPipe, ARCore) for 64-bit ARM phones only: every current
+            // ARCore phone is arm64. To run the release build on the emulator: -PemulatorAbi
+            ndk { abiFilters += if (project.hasProperty("emulatorAbi")) "x86_64" else "arm64-v8a" }
+            // R8 removes the library code and resources the app never uses.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
